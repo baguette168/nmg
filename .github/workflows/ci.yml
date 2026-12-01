@@ -26,7 +26,15 @@ jobs:
         run: dotnet test nmg/tests -c Release --no-build --verbosity normal
 
       - name: Publish CLI
-        run: dotnet publish nmg/src -c Release -r win-x64 --self-contained -o publish/
+        run: >
+          dotnet publish nmg/src -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o publish/
+
+      - name: Smoke test published CLI
+        run: |
+          .\publish\nmg.exe version
+          .\publish\nmg.exe list
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -46,8 +54,20 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
+      # Must be single-file: the release ships nmg.exe alone, and a plain
+      # --self-contained publish only emits an apphost that needs nmg.dll +
+      # nmg.runtimeconfig.json beside it (fails with "The application to
+      # execute does not exist: nmg.dll" on the user's machine).
       - name: Publish
-        run: dotnet publish nmg/src -c Release -r win-x64 --self-contained -o release/
+        run: >
+          dotnet publish nmg/src -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o release/
+
+      - name: Smoke test release binary
+        run: |
+          .\release\nmg.exe version
+          .\release\nmg.exe list
 
       - name: Create Release
         uses: softprops/action-gh-release@v1
