@@ -153,8 +153,15 @@ Use this to determine which memory shell type and protocol to use.
 ```bash
 dotnet build
 dotnet test
-dotnet publish src -c Release -r win-x64 --self-contained -o publish/
+
+# Single-file, self-contained exe (publish/nmg.exe runs on its own, no .NET install needed)
+dotnet publish src -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish/
 ```
+
+> Dropping `-p:PublishSingleFile=true` produces a framework-dependent apphost that
+> fails with `The application to execute does not exist: '...\nmg.dll'` unless
+> `nmg.dll` and `nmg.runtimeconfig.json` sit next to it.
 
 ## Project Structure
 

@@ -10,3 +10,13 @@ src/Api/obj/
 publish-test/
 publish-final/
 publish-v2/
+
+# Root-level build artifacts / generated payloads
+/nmg.exe
+/nmg.dll
+/nmg.runtimeconfig.json
+/nmg.deps.json
+*.pdb
+/Loader.dll
+/behinder_*.dll
+/e2e_bh.dll
